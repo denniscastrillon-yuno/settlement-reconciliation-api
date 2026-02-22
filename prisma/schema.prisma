@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Transaction {
+  id                String   @id @default(uuid())
+  externalId        String   @unique
+  customerId        String
+  customerReference String?
+  amount            String
+  currency          String
+  pspName           String
+  status            String
+  createdAt         DateTime @default(now())
+  processedAt       DateTime?
+  metadata          String?
+
+  reconciliationResults ReconciliationResult[]
+
+  @@index([pspName, createdAt])
+  @@index([status])
+}
+
+model Settlement {
+  id                   String   @id @default(uuid())
+  transactionReference String
+  pspName              String
+  settlementAmount     String
+  currency             String
+  settledAt            DateTime
+  pspBatchId           String?
+  pspFeeAmount         String?
+  settlementBatchId    String?
+  metadata             String?
+
+  batch                SettlementBatch? @relation(fields: [settlementBatchId], references: [id])
+  reconciliationResults ReconciliationResult[]
+
+  @@index([transactionReference])
+  @@index([pspName, settledAt])
+  @@index([settlementBatchId])
+}
+
+model SettlementBatch {
+  id               String   @id @default(uuid())
+  batchReference   String   @unique
+  pspName          String
+  totalAmount      String
+  currency         String
+  settledAt        DateTime
+  transactionCount Int
+
+  settlements Settlement[]
+}
+
+model ReconciliationResult {
+  id                 String   @id @default(uuid())
+  reconciliationRunId String
+  transactionId      String?
+  settlementId       String?
+  discrepancyType    String
+  confidenceScore    Float
+  expectedAmount     String?
+  actualAmount       String?
+  amountDifference   String?
+  currency           String?
+  notes              String?
+  createdAt          DateTime @default(now())
+
+  run         ReconciliationRun @relation(fields: [reconciliationRunId], references: [id])
+  transaction Transaction?      @relation(fields: [transactionId], references: [id])
+  settlement  Settlement?       @relation(fields: [settlementId], references: [id])
+
+  @@index([reconciliationRunId])
+  @@index([discrepancyType])
+  @@index([transactionId])
+  @@index([settlementId])
+}
+
+model ReconciliationRun {
+  id                      String   @id @default(uuid())
+  startedAt               DateTime @default(now())
+  completedAt             DateTime?
+  status                  String
+  transactionsProcessed   Int      @default(0)
+  settlementsProcessed    Int      @default(0)
+  matchedCount            Int      @default(0)
+  missingCount            Int      @default(0)
+  delayedCount            Int      @default(0)
+  mismatchedCount         Int      @default(0)
+  orphanedCount           Int      @default(0)
+  totalDiscrepancyAmount  String?
+
+  results ReconciliationResult[]
+}
+
+model PspFeeConfiguration {
+  id          String   @id @default(uuid())
+  pspName     String   @unique
+  feeType     String
+  feeValue    String
+  flatFee     String?
+  tieredRules String?
+  currency    String
+  isActive    Boolean  @default(true)
+
+  @@index([pspName, isActive])
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  entityType  String
+  entityId    String
+  action      String
+  performedBy String
+  changes     String?
+  timestamp   DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([timestamp])
+}

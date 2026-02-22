@@ -1,0 +1,7 @@
+export enum DiscrepancyType {
+  MATCHED = 'MATCHED',
+  MISSING = 'MISSING',
+  DELAYED = 'DELAYED',
+  MISMATCHED = 'MISMATCHED',
+  ORPHANED = 'ORPHANED',
+}
