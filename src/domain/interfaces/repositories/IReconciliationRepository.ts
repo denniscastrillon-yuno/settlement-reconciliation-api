@@ -30,6 +30,8 @@ export interface DiscrepancyFilter {
   reconciliationRunId?: string;
   page?: number;
   pageSize?: number;
+  sortBy?: 'createdAt' | 'confidenceScore' | 'amountDifference';
+  sortOrder?: 'asc' | 'desc';
 }
 
 export interface PaginatedResults<T> {

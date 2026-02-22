@@ -34,7 +34,7 @@ export function registerReconciliationRoutes(
 
   app.get('/api/reconciliation/results', {
     schema: {
-      description: 'Get all reconciliation results (paginated, filterable)',
+      description: 'Get all reconciliation results (paginated, filterable, sortable)',
       tags: ['Reconciliation'],
       querystring: {
         type: 'object',
@@ -44,6 +44,8 @@ export function registerReconciliationRoutes(
           reconciliationRunId: { type: 'string' },
           page: { type: 'string' },
           pageSize: { type: 'string' },
+          sortBy: { type: 'string', enum: ['createdAt', 'confidenceScore', 'amountDifference'] },
+          sortOrder: { type: 'string', enum: ['asc', 'desc'] },
         },
       },
     },
@@ -52,7 +54,7 @@ export function registerReconciliationRoutes(
 
   app.get('/api/reconciliation/discrepancies', {
     schema: {
-      description: 'Get unreconciled results only (filterable by type, PSP)',
+      description: 'Get unreconciled results only (filterable by type, PSP, sortable)',
       tags: ['Reconciliation'],
       querystring: {
         type: 'object',
@@ -62,6 +64,8 @@ export function registerReconciliationRoutes(
           reconciliationRunId: { type: 'string' },
           page: { type: 'string' },
           pageSize: { type: 'string' },
+          sortBy: { type: 'string', enum: ['createdAt', 'confidenceScore', 'amountDifference'] },
+          sortOrder: { type: 'string', enum: ['asc', 'desc'] },
         },
       },
     },

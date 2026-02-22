@@ -16,6 +16,8 @@ export class GetDiscrepanciesUseCase {
     reconciliationRunId?: string;
     page?: number;
     pageSize?: number;
+    sortBy?: 'createdAt' | 'confidenceScore' | 'amountDifference';
+    sortOrder?: 'asc' | 'desc';
   }): Promise<PaginatedResults<ReconciliationResultDTO>> {
     const domainFilter: DiscrepancyFilter = {
       type: filter.type ? (filter.type as DiscrepancyType) : undefined,
@@ -24,6 +26,8 @@ export class GetDiscrepanciesUseCase {
       reconciliationRunId: filter.reconciliationRunId,
       page: filter.page || 1,
       pageSize: filter.pageSize || 20,
+      sortBy: filter.sortBy,
+      sortOrder: filter.sortOrder,
     };
 
     const results = await this.reconciliationRepository.findDiscrepancies(domainFilter);

@@ -11,6 +11,7 @@ async function seed() {
     await prisma.reconciliationResult.deleteMany();
     await prisma.reconciliationRun.deleteMany();
     await prisma.settlement.deleteMany();
+    await prisma.settlementBatch.deleteMany();
     await prisma.transaction.deleteMany();
     await prisma.pspFeeConfiguration.deleteMany();
     await prisma.auditLog.deleteMany();
@@ -65,10 +66,27 @@ async function seed() {
     console.log(`  Seeded ${transactions.length} transactions`);
     console.log(`  Status distribution:`, statusCounts);
 
-    // Generate settlements
+    // Generate settlements and batches
     console.log('Generating settlements...');
     const settlementGenerator = new SettlementGenerator(123);
-    const { settlements, expectedDiscrepancies } = settlementGenerator.generate(transactions);
+    const { settlements, batches, expectedDiscrepancies } = settlementGenerator.generate(transactions);
+
+    // Insert settlement batches first (FK constraint)
+    console.log('Seeding settlement batches...');
+    for (const batch of batches) {
+      await prisma.settlementBatch.create({
+        data: {
+          id: batch.id,
+          batchReference: batch.batchReference,
+          pspName: batch.pspName,
+          totalAmount: batch.totalAmount,
+          currency: batch.currency,
+          settledAt: batch.settledAt,
+          transactionCount: batch.transactionCount,
+        },
+      });
+    }
+    console.log(`  Seeded ${batches.length} settlement batches`);
 
     for (const stl of settlements) {
       await prisma.settlement.create({
@@ -93,6 +111,7 @@ async function seed() {
     console.log(`    MISMATCHED (wrong amounts):   ~${expectedDiscrepancies.mismatched}`);
     console.log(`    ORPHANED (no matching txn):   ~${expectedDiscrepancies.orphaned}`);
     console.log(`    DELAYED (within window):      ~${expectedDiscrepancies.delayed}`);
+    console.log(`    FUZZY MATCHED (Pass 2):       ~${expectedDiscrepancies.fuzzyMatched}`);
 
     // Create audit log entry
     await prisma.auditLog.create({

@@ -133,7 +133,7 @@ export class PrismaReconciliationRepository implements IReconciliationRepository
         where,
         skip,
         take: pageSize,
-        orderBy: { createdAt: 'desc' },
+        orderBy: { [filter.sortBy || 'createdAt']: filter.sortOrder || 'desc' },
         include: { transaction: true, settlement: true },
       }),
       this.prisma.reconciliationResult.count({ where }),

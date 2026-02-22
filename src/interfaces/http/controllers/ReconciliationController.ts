@@ -35,11 +35,16 @@ export class ReconciliationController {
         reconciliationRunId?: string;
         page?: string;
         pageSize?: string;
+        sortBy?: string;
+        sortOrder?: string;
       };
     }>,
     reply: FastifyReply,
   ) {
-    const { type, pspName, reconciliationRunId, page, pageSize } = request.query;
+    const { type, pspName, reconciliationRunId, page, pageSize, sortBy, sortOrder } = request.query;
+
+    const validSortBy = ['createdAt', 'confidenceScore', 'amountDifference'] as const;
+    const validSortOrder = ['asc', 'desc'] as const;
 
     const result = await this.getDiscrepanciesUseCase.execute({
       type,
@@ -47,6 +52,12 @@ export class ReconciliationController {
       reconciliationRunId,
       page: page ? parseInt(page, 10) : undefined,
       pageSize: pageSize ? parseInt(pageSize, 10) : undefined,
+      sortBy: sortBy && validSortBy.includes(sortBy as typeof validSortBy[number])
+        ? sortBy as typeof validSortBy[number]
+        : undefined,
+      sortOrder: sortOrder && validSortOrder.includes(sortOrder as typeof validSortOrder[number])
+        ? sortOrder as typeof validSortOrder[number]
+        : undefined,
     });
 
     return reply.status(200).send(result);
@@ -60,15 +71,20 @@ export class ReconciliationController {
         reconciliationRunId?: string;
         page?: string;
         pageSize?: string;
+        sortBy?: string;
+        sortOrder?: string;
       };
     }>,
     reply: FastifyReply,
   ) {
-    const { type, pspName, reconciliationRunId, page, pageSize } = request.query;
+    const { type, pspName, reconciliationRunId, page, pageSize, sortBy, sortOrder } = request.query;
 
     // Only non-MATCHED results
     const validTypes = ['MISSING', 'DELAYED', 'MISMATCHED', 'ORPHANED'];
     const filterType = type && validTypes.includes(type) ? type : undefined;
+
+    const validSortBy = ['createdAt', 'confidenceScore', 'amountDifference'] as const;
+    const validSortOrder = ['asc', 'desc'] as const;
 
     const result = await this.getDiscrepanciesUseCase.execute({
       type: filterType || undefined,
@@ -77,6 +93,12 @@ export class ReconciliationController {
       reconciliationRunId,
       page: page ? parseInt(page, 10) : undefined,
       pageSize: pageSize ? parseInt(pageSize, 10) : undefined,
+      sortBy: sortBy && validSortBy.includes(sortBy as typeof validSortBy[number])
+        ? sortBy as typeof validSortBy[number]
+        : undefined,
+      sortOrder: sortOrder && validSortOrder.includes(sortOrder as typeof validSortOrder[number])
+        ? sortOrder as typeof validSortOrder[number]
+        : undefined,
     });
 
     return reply.status(200).send(result);
